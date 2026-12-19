@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  
+  <!-- Configuración PWA para iPhone (iOS Safari) -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Despensa Fit">
+  <meta name="theme-color" content="#141917" id="meta-theme-color">
+  
+  <title>Despensa Fit</title>
+  
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="stylesheet" href="./css/v2-core.css">
+  <link rel="stylesheet" href="./css/v2-views.css">
+  <link rel="stylesheet" href="./css/super-modal.css">
+</head>
+<body>
+
+  <!-- SPLASH DE CARGA EDITORIAL -->
+  <div class="df-splash" id="df-splash" aria-hidden="true">
+    <div class="df-splash__word">
+      <span>Despensa</span>
+      <span class="df-splash__glyph">🥗</span>
+      <span>Fit</span>
+    </div>
+    <div class="df-splash__bar">
+      <div class="df-splash__bar-fill"></div>
+    </div>
+  </div>
+
+  <!-- PRE-PORTADA A PANTALLA COMPLETA -->
+  <section class="preportada-overlay" id="preportada-overlay" aria-label="Bienvenida Despensa Fit">
+    <div class="preportada-slides" id="preportada-slides" aria-hidden="true"></div>
+    <div class="preportada-scrim" aria-hidden="true"></div>
+
+    <div class="preportada-top">
+      <div class="preportada-brand">
+        <span class="preportada-brand__dot"></span>
+        <span>Despensa Fit</span>
+      </div>
+      <span class="preportada-clock-pill" id="preportada-reloj">--:--</span>
+    </div>
+
+    <div class="preportada-center">
+      <span class="preportada-moment-badge" id="preportada-momento">Despensa Fit</span>
+      <h2 class="preportada-greeting" id="preportada-saludo">Buenos días</h2>
+      <p class="preportada-sub" id="preportada-sub">Elige tu objetivo, cocina con lo que tienes y compra al mejor precio.</p>
+      <button type="button" class="btn-preportada-enter" id="btn-preportada-entrar">
+        <span>Entrar a Despensa Fit</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+
+    <div class="preportada-bottom">
+      <div class="preportada-recipe-card" id="preportada-recipe-card">
+        <div class="preportada-recipe-info">
+          <span class="preportada-recipe-label">En portada</span>
+          <p class="preportada-recipe-title" id="preportada-recipe-title">Cargando receta...</p>
+        </div>
+        <button type="button" class="btn-preportada-recipe" id="btn-preportada-ver-receta">
+          Ver receta →
+        </button>
+      </div>
+      <div class="preportada-progress-row" id="preportada-progress" aria-label="Progreso del carrusel"></div>
+    </div>
+  </section>
+
+  <!-- BARRA SUPERIOR EDITORIAL -->
+  <header class="app-header" id="app-header">
+    <div class="header-left">
+      <button type="button" class="btn-icon hidden" id="btn-volver" aria-label="Volver atrás">
+        <span aria-hidden="true">←</span>
+      </button>
+      <h1 class="header-title" id="header-title">Despensa Fit</h1>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn-header-pill btn-open-cover" id="btn-abrir-preportada" aria-label="Volver a la portada">
+        <span>🌅</span>
+      </button>
+      <button type="button" class="btn-header-pill btn-header-fav" id="btn-ir-favoritos" aria-label="Ver recetas favoritas">
+        <span class="pulse-heart">♥</span>
+        <span class="badge-count" id="contador-favoritos">0</span>
+      </button>
+      <button type="button" class="btn-header-pill btn-header-cart" id="btn-ir-compra" aria-label="Ver lista de la compra">
+        <span>🛒</span>
+        <span class="badge-count" id="contador-compra">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="app-main" id="app-main">
+
+    <!-- =========================================================
+         PANTALLA 1: PORTADA BENTO EDITORIAL
+    ========================================================== -->
+    <section class="view active" id="view-home" aria-label="Inicio rápido">
+
+      <div class="hub-top-bar">
+        <button type="button" class="hub-user-btn" id="btn-editar-nombre" title="Toca para personalizar tu nombre">
+          <span class="hub-user-avatar" id="hub-user-initial">C</span>
+          <span class="hub-user-name" id="texto-saludo-usuario">¡Hola, Chef! ✏️</span>
+        </button>
+      </div>
+
+      <div class="hub-hero-header">
+        <p class="hub-kicker" id="home-time-greeting">¿Qué preparamos hoy?</p>
+        <h2 class="hub-title">Cocina inteligente y compra al mejor precio</h2>
+      </div>
+
+      <div class="hub-stats-row">
+        <div class="hub-stat-card">
+          <span class="hub-stat-card__value" id="home-stat-recetas">58</span>
+          <span class="hub-stat-card__label">Recetas</span>
+        </div>
+        <div class="hub-stat-card">
+          <span class="hub-stat-card__value">6</span>
+          <span class="hub-stat-card__label">Cadenas</span>
+        </div>
+        <button type="button" class="hub-stat-card" id="home-stat-btn-compra">
+          <span class="hub-stat-card__value" id="home-stat-compra">0</span>
+          <span class="hub-stat-card__label">En lista</span>
+        </button>
+      </div>
+
+      <div class="hub-main-actions">
+        <button type="button" class="hub-feature-card hub-feature-card--recetario" id="card-go-recetario">
+          <div class="hub-feature-card__icon" aria-hidden="true">🥗</div>
+          <div class="hub-feature-card__body">
+            <span class="hub-feature-card__eyebrow">Por ingredientes</span>
+            <h3 class="hub-feature-card__title">Recetario Inteligente</h3>
+            <p class="hub-feature-card__desc">Marca lo que tienes en casa y cocina paso a paso con raciones ajustables.</p>
+          </div>
+          <span class="hub-feature-card__chevron" aria-hidden="true">→</span>
+        </button>
+
+        <button type="button" class="hub-feature-card hub-feature-card--buscador" id="card-go-buscador">
+          <div class="hub-feature-card__icon" aria-hidden="true">🏪</div>
+          <div class="hub-feature-card__body">
+            <span class="hub-feature-card__eyebrow">Comparador real</span>
+            <h3 class="hub-feature-card__title">Buscador de Súper</h3>
+            <p class="hub-feature-card__desc">Encuentra opciones saludables ordenadas de la más barata a la más cara.</p>
+          </div>
+          <span class="hub-feature-card__chevron" aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <p class="hub-section-label">Explorar por objetivo</p>
+      <div class="hub-modes-grid">
+        <button type="button" class="hub-mode-tile hub-mode-tile--deficit" data-quick-modo="deficit">
+          <span class="hub-mode-tile__emoji" aria-hidden="true">🥗</span>
+          <span>Déficit</span>
+        </button>
+        <button type="button" class="hub-mode-tile hub-mode-tile--calorico" data-quick-modo="calorico">
+          <span class="hub-mode-tile__emoji" aria-hidden="true">🔥</span>
+          <span>Calórico</span>
+        </button>
+        <button type="button" class="hub-mode-tile hub-mode-tile--capricho" data-quick-modo="capricho">
+          <span class="hub-mode-tile__emoji" aria-hidden="true">🍪</span>
+          <span>Capricho</span>
+        </button>
+      </div>
+
+      <div class="hub-spotlight-card">
+        <div class="hub-spotlight-card__text">
+          <span class="hub-spotlight-card__eyebrow">Inspiración rápida</span>
+          <p class="hub-spotlight-card__title">¿No sabes qué comer ahora?</p>
+        </div>
+        <button type="button" class="hub-spotlight-card__btn" id="btn-receta-aleatoria">
+          Sorpréndeme
+        </button>
+      </div>
+
+    </section>
+
+    <!-- =========================================================
+         PANTALLA 2: RECETARIO EN DOS COLUMNAS (SIDEBAR + GALERÍA)
+    ========================================================== -->
+    <section class="view" id="view-recetario" aria-label="Recetario por ingredientes">
+      
+      <aside class="recetario-sidebar">
+        <div class="search-panel">
+          <div class="search-input-wrap">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input 
+              type="search" 
+              id="input-buscar-ingrediente" 
+              placeholder="Buscar ingrediente (ej. pollo, avena)..." 
+              autocomplete="off"
+            >
+            <button type="button" class="btn-clear-input hidden" id="btn-limpiar-busqueda" aria-label="Borrar búsqueda">×</button>
+          </div>
+
+          <div class="selected-tray hidden" id="bandeja-seleccionados">
+            <div class="selected-tray__header">
+              <span class="selected-tray__label">Tienes seleccionado (<span id="num-seleccionados">0</span>):</span>
+              <button type="button" class="btn-text-danger" id="btn-limpiar-ingredientes">Limpiar todo</button>
+            </div>
+            <div class="selected-chips" id="chips-seleccionados"></div>
+          </div>
+        </div>
+
+        <div class="ingredients-accordion" id="contenedor-categorias-ingredientes"></div>
+
+        <div class="appliance-filter-box" id="caja-filtro-electrodomesticos">
+          <div class="appliance-filter-box__head">
+            <span class="appliance-filter-box__title">¿Qué tienes en tu cocina?</span>
+            <button type="button" class="btn-text-danger hidden" id="btn-limpiar-electros">Todos</button>
+          </div>
+          <div class="appliance-chips" id="filtro-electrodomesticos"></div>
+        </div>
+      </aside>
+
+      <div class="recetario-content">
+        <div class="filter-bar">
+          <div class="filter-pills" role="group" aria-label="Filtrar recetas por objetivo">
+            <button type="button" class="filter-pill active" data-filtro-modo="todos">Todas</button>
+            <button type="button" class="filter-pill" data-filtro-modo="deficit">🥗 Déficit</button>
+            <button type="button" class="filter-pill" data-filtro-modo="calorico">🔥 Calórico</button>
+            <button type="button" class="filter-pill" data-filtro-modo="capricho">🍪 Capricho</button>
+            <button type="button" class="filter-pill" data-filtro-modo="favoritos">♥ Favoritas</button>
+          </div>
+        </div>
+
+        <div class="recipes-results" id="contenedor-resultados-recetas">
+          <div class="results-group hidden" id="grupo-exactas">
+            <h3 class="results-group__title">Listas con tus ingredientes <span class="count-pill" id="count-exactas">0</span></h3>
+            <div class="recipes-grid" id="lista-recetas-exactas"></div>
+          </div>
+
+          <div class="results-group hidden" id="grupo-casi">
+            <h3 class="results-group__title">Te falta solo 1 ingrediente <span class="count-pill" id="count-casi">0</span></h3>
+            <div class="recipes-grid" id="lista-recetas-casi"></div>
+          </div>
+
+          <div class="results-group" id="grupo-explorar">
+            <h3 class="results-group__title" id="titulo-grupo-explorar">Todas las recetas <span class="count-pill" id="count-explorar">0</span></h3>
+            <div class="recipes-grid" id="lista-recetas-explorar"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PANTALLA 3: FICHA DE RECETA (ESTILO REVISTA)
+    ========================================================== -->
+    <section class="view" id="view-detalle" aria-label="Detalle de la receta">
+      <article class="recipe-detail" id="detalle-receta-contenido">
+        
+        <div class="detail-hero">
+          <img id="detalle-imagen" src="" alt="" loading="lazy">
+          <div class="detail-hero__gradient" aria-hidden="true"></div>
+          <button type="button" class="btn-edit-photo" id="btn-cambiar-foto" aria-label="Cambiar foto de esta receta">📷 Foto</button>
+          <button type="button" class="btn-fav-floating" id="btn-toggle-favorito" aria-label="Guardar en favoritos">♡</button>
+          <span class="detail-badge" id="detalle-badge-modo">Modo Déficit</span>
+        </div>
+
+        <div class="detail-body">
+          <h2 class="detail-title" id="detalle-titulo">Título de la receta</h2>
+          <p class="detail-summary" id="detalle-descripcion"></p>
+
+          <div class="detail-meta-row">
+            <div class="meta-chip">⏱ <span id="detalle-tiempo">15 min</span></div>
+            <div class="meta-chip">📊 <span id="detalle-dificultad">Fácil</span></div>
+            <div class="meta-chip">🎯 <span id="detalle-enfoque">Alta proteína</span></div>
+          </div>
+
+          <div class="cooking-tools-card">
+            <div class="tool-row">
+              <span class="tool-label">🍽️ Raciones:</span>
+              <div class="servings-selector" role="group" aria-label="Multiplicador de raciones">
+                <button type="button" class="serving-btn active" data-mult="1">1x</button>
+                <button type="button" class="serving-btn" data-mult="2">2x</button>
+                <button type="button" class="serving-btn" data-mult="3">3x</button>
+              </div>
+            </div>
+            <div class="tool-row">
+              <label class="tool-label" for="toggle-wakelock">🔆 Pantalla siempre encendida:</label>
+              <input type="checkbox" class="toggle-switch" id="toggle-wakelock">
+            </div>
+          </div>
+
+          <div class="recipe-cooking-guide hidden" id="detalle-coccion-guide">
+            <div class="recipe-cooking-guide__row" id="detalle-coccion-row">
+              <span class="recipe-cooking-guide__label">🔥 Cocción:</span>
+              <span id="detalle-coccion-texto"></span>
+            </div>
+            <div class="recipe-cooking-guide__row" id="detalle-alternativa-row">
+              <span class="recipe-cooking-guide__label">🔄 Alternativa:</span>
+              <span id="detalle-alternativa-texto"></span>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <div class="section-header-row">
+              <h3 class="section-title">Ingredientes principales</h3>
+              <span class="section-hint">Toca para tachar</span>
+            </div>
+            <ul class="check-list" id="detalle-ingredientes"></ul>
+
+            <div class="ingredient-actions-stack">
+              <button type="button" class="btn-secondary-vivid btn-full" id="btn-anadir-faltantes">
+                + Añadir los que me faltan a la lista de compra
+              </button>
+              <button type="button" class="btn-primary-vivid btn-full" id="btn-buscar-en-super">
+                🏪 Encontrar estos ingredientes en el súper
+              </button>
+            </div>
+          </div>
+
+          <details class="pantry-details" id="detalle-condimentos-box" open>
+            <summary class="pantry-summary">
+              <span>🧂 Básicos de despensa y condimentos</span>
+              <span class="pantry-count" id="detalle-condimentos-count">0</span>
+            </summary>
+            <ul class="pantry-list" id="detalle-condimentos"></ul>
+          </details>
+
+          <div class="detail-section">
+            <div class="section-header-row">
+              <h3 class="section-title">Preparación paso a paso</h3>
+              <span class="section-hint">Toca cada paso al completarlo</span>
+            </div>
+            <ol class="steps-list" id="detalle-pasos"></ol>
+            <div id="detalle-fuente-wrapper"></div>
+          </div>
+
+          <div class="detail-section hidden" id="detalle-video-section">
+            <h3 class="section-title">Vídeo tutorial de apoyo</h3>
+            <div class="video-container" id="detalle-video-wrapper"></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- =========================================================
+         PANTALLA 4: LISTA DE LA COMPRA
+    ========================================================== -->
+    <section class="view" id="view-compra" aria-label="Lista de la compra">
+      <div class="shopping-header-card">
+        <h2>Lista de la compra</h2>
+        <p>Apunta lo que te falte o envíalo directo desde cualquier receta.</p>
+        
+        <form class="add-item-form" id="form-anadir-compra">
+          <input type="text" id="input-nuevo-item-compra" placeholder="Añadir producto (ej. Queso fresco batido)..." required>
+          <button type="submit" class="btn-primary-vivid">Añadir</button>
+        </form>
+      </div>
+
+      <ul class="shopping-list" id="lista-compra-items"></ul>
+
+      <div class="shopping-footer-actions" id="acciones-lista-compra">
+        <button type="button" class="btn-secondary-vivid" id="btn-borrar-comprados">Limpiar tachados</button>
+        <button type="button" class="btn-primary-vivid" id="btn-buscar-lista-super">Buscar precios</button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PANTALLA 5: BUSCADOR DE SUPERMERCADOS
+    ========================================================== -->
+    <section class="view" id="view-buscador" aria-label="Buscador de supermercados">
+      
+      <div class="search-panel">
+        <div class="search-input-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input 
+            type="search" 
+            id="input-buscar-super" 
+            placeholder="Buscar merienda o producto (ej. yogur proteico, pavo)..." 
+            autocomplete="off"
+          >
+          <button type="button" class="btn-clear-input hidden" id="btn-limpiar-busqueda-super" aria-label="Borrar búsqueda">×</button>
+        </div>
+
+        <div class="selected-tray hidden" id="super-filtro-receta-box">
+          <div class="selected-tray__header">
+            <span class="selected-tray__label">Filtrando ingredientes buscados:</span>
+            <button type="button" class="btn-text-danger" id="btn-limpiar-filtro-super">Quitar filtro</button>
+          </div>
+          <div class="selected-chips" id="super-chips-buscados"></div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-pills super-logos-bar" id="filtro-cadenas-super"></div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-pills" id="filtro-categorias-super">
+          <button type="button" class="filter-pill active" data-cat-super="todos">Todo saludable</button>
+          <button type="button" class="filter-pill" data-cat-super="meriendas">🥣 Meriendas y Lácteos</button>
+          <button type="button" class="filter-pill" data-cat-super="proteinas">🥩 Proteínas</button>
+          <button type="button" class="filter-pill" data-cat-super="hidratos">🌾 Snacks e Hidratos</button>
+          <button type="button" class="filter-pill" data-cat-super="grasas">🥑 Grasas buenas</button>
+        </div>
+      </div>
+
+      <details class="add-super-details" id="box-nuevo-producto-super">
+        <summary class="add-super-summary">
+          <span>+ Añadir producto o precio visto en tienda</span>
+          <span class="pantry-count">Personalizar</span>
+        </summary>
+        <form class="add-super-form" id="form-nuevo-super">
+          <div class="form-row-2col">
+            <select id="super-nuevo-cadena" aria-label="Supermercado">
+              <option value="mercadona">Mercadona</option>
+              <option value="lidl">Lidl</option>
+              <option value="dia">Dia</option>
+              <option value="carrefour">Carrefour</option>
+              <option value="spar">Spar</option>
+              <option value="alcampo">Alcampo</option>
+            </select>
+            <select id="super-nuevo-categoria" aria-label="Categoría">
+              <option value="meriendas">🥣 Meriendas / Lácteos</option>
+              <option value="proteinas">🥩 Proteínas</option>
+              <option value="hidratos">🌾 Snacks / Hidratos</option>
+              <option value="grasas">🥑 Grasas buenas</option>
+            </select>
+          </div>
+          <input type="text" id="super-nuevo-nombre" placeholder="Nombre del producto (ej. Pudding proteico Lidl)" required>
+          <div class="form-row-2col">
+            <input type="number" id="super-nuevo-precio" step="0.01" min="0.01" placeholder="Precio € (ej. 1.19)" required>
+            <input type="text" id="super-nuevo-formato" placeholder="Formato (ej. 200 g)">
+          </div>
+          <input type="text" id="super-nuevo-nota" placeholder="Por qué es buena opción (ej. 20 g proteína · Sin azúcar)">
+          <button type="submit" class="btn-primary-vivid btn-full">Guardar en mi catálogo</button>
+        </form>
+      </details>
+
+      <div class="super-results-meta" id="super-resultados-meta">
+        <span id="super-count-label">0 opciones saludables</span>
+        <span class="sort-indicator">De más barato a más caro ↑</span>
+      </div>
+
+      <div class="super-results-list" id="resultados-supermercado"></div>
+    </section>
+
+  </main>
+
+  <div class="particles-layer" id="particles-layer" aria-hidden="true"></div>
+  <div class="toast-notification" id="toast-notificacion" role="status" aria-live="polite"></div>
+
+  <!-- CARGA MODULAR DE MICRO-ARCHIVOS -->
+  <script src="./js/data-ingredientes.js"></script>
+  <script src="./js/recetas-deficit.js"></script>
+  <script src="./js/recetas-calorico.js"></script>
+  <script src="./js/recetas-capricho.js"></script>
+  <script src="./js/recetas-compactas.js"></script>
+  <script src="./js/data-recetas.js"></script>
+  <script src="./js/super-mercadona.js"></script>
+  <script src="./js/super-lidl.js"></script>
+  <script src="./js/super-dia.js"></script>
+  <script src="./js/super-carrefour.js"></script>
+  <script src="./js/super-spar.js"></script>
+  <script src="./js/super-alcampo.js"></script>
+  <script src="./js/super-compacto.js"></script>
+  <script src="./js/data-supermercados.js"></script>
+  <script src="./js/app.js"></script>
+  <script src="./js/app-recetas-extra.js"></script>
+  <script src="./js/recetas-fotos.js"></script>
+  <script src="./js/app-super.js"></script>
+  <script src="./js/super-modal.js"></script>
+  <script src="./js/preportada.js"></script>
+
+  <script>
+    window.addEventListener('load', () => {
+      const splash = document.getElementById('df-splash');
+      if (splash) {
+        setTimeout(() => {
+          splash.classList.add('is-done');
+          setTimeout(() => splash.remove(), 700);
+        }, 750);
+      }
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('Error registrando Service Worker:', err);
+        });
+      }
+    });
+  </script>
+</body>
+</html>

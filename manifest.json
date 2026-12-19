@@ -1,0 +1,19 @@
+{
+  "name": "Despensa Fit - Recetario y Súper",
+  "short_name": "Despensa Fit",
+  "description": "Asistente personal de recetas por ingredientes y comparador saludable de supermercados.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF9F6",
+  "theme_color": "#A8D5BA",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
