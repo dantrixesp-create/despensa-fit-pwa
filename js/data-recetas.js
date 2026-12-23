@@ -1,5 +1,6 @@
 /* ==========================================================================
    DESPENSA FIT - UNIFICADOR DEL CATÁLOGO DE RECETAS
+   (Con integración nativa de window.MIDA_MEGA_RECETAS)
    ========================================================================== */
 
 const IMAGEN_FALLBACK_RECETA =
@@ -19,7 +20,7 @@ function inferirElectrodomesticos(receta) {
   }
 
   const txt = normalizarTexto(
-    `${receta.titulo || ''} ${receta.descripcion || ''} ${(receta.pasos || []).join(' ')}`
+    `${receta.titulo || ''} ${receta.metodo || ''} ${receta.descripcion || ''} ${(receta.pasos || []).join(' ')}`
   );
   const encontrados = new Set();
 
@@ -41,22 +42,74 @@ function inferirElectrodomesticos(receta) {
   return Array.from(encontrados);
 }
 
+function adaptarMegaReceta(r, idx) {
+  const ingList = Array.isArray(r.ingredientes)
+    ? r.ingredientes.map((ing) => {
+        if (typeof ing === 'string') {
+          const id = (typeof buscarIngredienteIdPorNombre === 'function')
+            ? buscarIngredienteIdPorNombre(ing)
+            : normalizarTexto(ing).replace(/[^a-z0-9]+/g, '-');
+          return { id, cantidad: 1, unidad: 'porción', nota: ing };
+        }
+        return ing;
+      })
+    : [];
+
+  const tiempoStr = typeof r.tiempo === 'number' ? `${r.tiempo} min` : (r.tiempo || '10 min');
+  const macrosTxt = (r.kcal || r.prot)
+    ? `${r.kcal || 0} kcal · ${r.prot || 0}g P · ${r.hc || 0}g HC · ${r.grasa || 0}g G`
+    : 'Equilibrada';
+
+  return {
+    id: r.id || `mega-rec-${idx}`,
+    titulo: r.titulo || 'Receta saludable',
+    modo: r.modo || 'deficit',
+    tiempo: tiempoStr,
+    dificultad: r.dificultad || 'Fácil',
+    enfoque: r.enfoque || macrosTxt,
+    descripcion: r.descripcion || (r.sensacion ? `${r.sensacion}. ${macrosTxt}.` : macrosTxt),
+    imagen: r.imagen || IMAGEN_FALLBACK_RECETA,
+    ingredientes: ingList,
+    condimentos: Array.isArray(r.condimentos) ? r.condimentos : ['Sal, pimienta y especias al gusto'],
+    pasos: Array.isArray(r.pasos) ? r.pasos : [],
+    electrodomesticos: inferirElectrodomesticos(r),
+    fuenteUrl:
+      r.fuenteUrl ||
+      `https://www.google.com/search?q=${encodeURIComponent(`${r.titulo || ''} receta saludable`)}`,
+    fuenteNombre: r.fuenteNombre || 'Referencia nutricional',
+    youtubeBusqueda: r.youtubeBusqueda || `${r.titulo || ''} receta facil paso a paso`
+  };
+}
+
+const _MEGA_RECETAS_ADAPTADAS = Array.isArray(window.MIDA_MEGA_RECETAS)
+  ? window.MIDA_MEGA_RECETAS.map(adaptarMegaReceta)
+  : [];
+
+const _TITULOS_VISTOS = new Set();
 const CATALOGO_RECETAS = [
   ...(typeof RECETAS_DEFICIT !== 'undefined' ? RECETAS_DEFICIT : []),
   ...(typeof RECETAS_CALORICO !== 'undefined' ? RECETAS_CALORICO : []),
   ...(typeof RECETAS_CAPRICHO !== 'undefined' ? RECETAS_CAPRICHO : []),
-  ...(Array.isArray(window.CATALOGO_RECETAS_COMPACTAS) ? window.CATALOGO_RECETAS_COMPACTAS : [])
-].map((receta) => ({
-  ...receta,
-  imagen: receta.imagen || IMAGEN_FALLBACK_RECETA,
-  electrodomesticos: inferirElectrodomesticos(receta),
-  fuenteUrl:
-    receta.fuenteUrl ||
-    `https://www.google.com/search?q=${encodeURIComponent(`${receta.titulo || ''} receta saludable`)}`,
-  fuenteNombre: receta.fuenteNombre || 'Referencia nutricional',
-  youtubeBusqueda:
-    receta.youtubeBusqueda || `${receta.titulo || ''} receta facil paso a paso`
-}));
+  ...(Array.isArray(window.CATALOGO_RECETAS_COMPACTAS) ? window.CATALOGO_RECETAS_COMPACTAS : []),
+  ..._MEGA_RECETAS_ADAPTADAS
+]
+  .map((receta) => ({
+    ...receta,
+    imagen: receta.imagen || IMAGEN_FALLBACK_RECETA,
+    electrodomesticos: inferirElectrodomesticos(receta),
+    fuenteUrl:
+      receta.fuenteUrl ||
+      `https://www.google.com/search?q=${encodeURIComponent(`${receta.titulo || ''} receta saludable`)}`,
+    fuenteNombre: receta.fuenteNombre || 'Referencia nutricional',
+    youtubeBusqueda:
+      receta.youtubeBusqueda || `${receta.titulo || ''} receta facil paso a paso`
+  }))
+  .filter((receta) => {
+    const key = normalizarTexto(receta.titulo || receta.id);
+    if (!key || _TITULOS_VISTOS.has(key)) return false;
+    _TITULOS_VISTOS.add(key);
+    return true;
+  });
 
 function obtenerRecetasPorModo(modo) {
   if (!modo || modo === 'todos') return CATALOGO_RECETAS;

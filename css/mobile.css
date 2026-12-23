@@ -1,0 +1,1057 @@
+/* ==========================================================================
+   MIDA — MOBILE & TOUCH HARDENING (PASO 1)
+   Cargar SIEMPRE después de design-system.css.
+   En PC con ratón (hover: hover + pointer: fine) no altera el diseño.
+   ========================================================================== */
+
+/* ---------- 1. BASE TÁCTIL Y PREVENCIÓN DE AUTO-ZOOM ---------- */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+button,
+a,
+summary,
+input[type="checkbox"],
+input[type="radio"],
+select,
+[role="button"],
+.shopping-item__left,
+#view-detalle .check-list li,
+#view-detalle .steps-list li {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Evita el zoom automático brusco en iOS Safari al enfocar inputs (< 16px) */
+@media (max-width: 900px), (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Contención de scroll en modales, escáner y overlays */
+.prod-modal-overlay,
+.prod-modal-sheet,
+.mida-scanner-overlay,
+.mida-scanner-card {
+  overscroll-behavior: contain;
+}
+
+/* Temporizador: arrastrar con el dedo no mueve la página de atrás */
+.mida-timer-head {
+  touch-action: none;
+}
+
+.mida-timer-float {
+  max-width: calc(100vw - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) !important;
+  max-height: calc(100dvh - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+
+/* Tipografía equilibrada en titulares */
+#view-home .hub-title,
+.detail-title {
+  text-wrap: balance;
+}
+
+/* Cabecera preparada para compactarse al hacer scroll (Paso 2) */
+.app-header.is-scrolled {
+  box-shadow: 0 10px 28px -16px rgba(0, 0, 0, 0.34);
+}
+
+/* ---------- 2. BLINDAJE ANTI ":hover" PEGADO EN PANTALLAS TÁCTILES ---------- */
+@media (hover: none), (pointer: coarse) {
+  /* Botones base y cabecera */
+  .btn-preportada-enter:hover,
+  .btn-preportada-enter:hover span:last-child,
+  .btn-preportada-recipe:hover,
+  .btn-icon:hover,
+  .btn-header-pill:hover,
+  .btn-theme-toggle:hover .mida-icon,
+  .btn-primary-vivid:hover,
+  .btn-secondary-vivid:hover,
+  .btn-add-super-list:hover,
+  .filter-pill:hover,
+  .super-cat-pill:hover,
+  .mida-step-timer-btn:hover,
+  .mida-scan-btn:hover,
+  .mida-timer-head-actions button:hover,
+  .mida-timer-controls button:hover,
+  .prod-modal-close:hover,
+  .prod-modal-edit-photo:hover,
+  .prod-modal-official-link:hover {
+    transform: none !important;
+  }
+
+  .btn-icon:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .app-header .btn-icon:hover,
+  .app-header .btn-header-pill:hover {
+    background: var(--header-pill-bg) !important;
+    border-color: var(--header-pill-border) !important;
+  }
+
+  .btn-primary-vivid:hover {
+    background: var(--ink);
+  }
+
+  .btn-secondary-vivid:hover {
+    background: transparent;
+    border-color: var(--line-strong);
+  }
+
+  .btn-add-super-list:hover {
+    background: var(--ink);
+  }
+
+  .mida-step-timer-btn:hover {
+    background: var(--rec-soft, rgba(16, 185, 129, 0.12));
+    color: var(--rec-accent, #10B981);
+  }
+
+  .mida-scan-btn:hover {
+    background: rgba(16, 185, 129, 0.12);
+    color: #10B981;
+  }
+
+  .mida-timer-float button:hover,
+  .mida-timer-head-actions button:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+  }
+
+  .mida-timer-controls button:hover {
+    background: rgba(255, 255, 255, 0.07) !important;
+  }
+
+  .mida-timer-controls button.is-primary:hover {
+    background: var(--timer-accent) !important;
+  }
+
+  /* Portada Bento: evitar zoom/borde/halo pegado tras tocar */
+  #view-home .hub-user-btn:hover {
+    border-color: var(--line) !important;
+    transform: none !important;
+  }
+
+  #view-home button.hub-stat-card:hover {
+    border-color: var(--line) !important;
+    transform: none !important;
+  }
+
+  #view-home .hub-feature-card:hover {
+    transform: none !important;
+    box-shadow: var(--shadow-md) !important;
+  }
+
+  #view-home .hub-feature-card--recetario:hover {
+    border-color: var(--rec-tint-edge) !important;
+  }
+
+  #view-home .hub-feature-card--buscador:hover {
+    border-color: var(--sup-tint-edge) !important;
+  }
+
+  #view-home .hub-feature-card:hover::before {
+    transform: scale(1);
+    opacity: 0.62;
+    filter: grayscale(68%) blur(0.6px);
+  }
+
+  #view-home .hub-feature-card:hover .hub-feature-card__chevron {
+    transform: none !important;
+    background: rgba(255, 255, 255, 0.16) !important;
+    color: #FFFFFF !important;
+  }
+
+  /* Objetivos (Déficit / Calórico / Capricho): color vivo fijo en táctil, sin halo pegado */
+  #view-home .hub-mode-tile {
+    border-color: color-mix(in srgb, var(--goal-accent) 26%, var(--line)) !important;
+  }
+
+  #view-home .hub-mode-tile:hover {
+    transform: none !important;
+    border-color: color-mix(in srgb, var(--goal-accent) 26%, var(--line)) !important;
+    box-shadow: var(--shadow-sm) !important;
+  }
+
+  #view-home .hub-mode-tile:hover::before,
+  #view-home .hub-mode-tile:hover::after {
+    opacity: 0 !important;
+    animation-play-state: paused !important;
+  }
+
+  #view-home .hub-spotlight-card__btn:hover {
+    background: var(--spot-btn-bg) !important;
+    color: var(--spot-btn-ink) !important;
+    transform: none !important;
+  }
+
+  #view-home .hub-spotlight-card__btn:hover .mida-icon {
+    transform: none !important;
+  }
+
+  /* Tarjetas de Recetario y Súper: sin foco radial ni elevación pegada */
+  .recipe-card:hover,
+  .super-card:hover,
+  .super-card[data-cat-visual]:hover {
+    transform: none !important;
+    border-color: var(--line) !important;
+    box-shadow: var(--shadow-sm) !important;
+  }
+
+  .recipe-card:hover::after,
+  .super-card:hover::after {
+    opacity: 0 !important;
+  }
+
+  .recipe-card:hover img,
+  .recipe-card:hover .recipe-card__img,
+  .super-card:hover .super-card__img {
+    transform: none !important;
+  }
+
+  /* Interior de receta */
+  #view-detalle .check-list li:hover,
+  #view-detalle .steps-list li:hover {
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  #view-detalle .check-list li:not(.checked):not(.is-checked):hover {
+    border-color: transparent;
+  }
+
+  /* Modal de producto */
+  .prod-modal-close:hover {
+    background: var(--stone, #E7ECE6);
+  }
+
+  .prod-modal-official-link:hover {
+    background: transparent;
+    border-color: var(--line-strong, rgba(17, 24, 21, 0.18));
+  }
+
+  /* ---------- 3. RESPUESTA TÁCTIL INMEDIATA (:active) ---------- */
+  .hub-feature-card:active,
+  .recipe-card:active,
+  .super-card:active {
+    transform: scale(0.976) !important;
+    transition-duration: 0.1s !important;
+  }
+
+  #view-home .hub-feature-card:active::before {
+    transform: scale(1.04) !important;
+    opacity: 0.78 !important;
+    filter: grayscale(42%) blur(0px) !important;
+    transition-duration: 0.14s !important;
+  }
+
+  #view-home .hub-feature-card--buscador:active::before {
+    filter: grayscale(45%) blur(0.45px) !important;
+  }
+
+  #view-home .hub-feature-card:active .hub-feature-card__chevron {
+    transform: translateX(4px) !important;
+    background: #FFFFFF !important;
+    color: #0B100E !important;
+  }
+
+  #view-home .hub-mode-tile:active {
+    transform: scale(0.955) !important;
+    border-color: var(--goal-accent) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--goal-accent) 28%, transparent) !important;
+    transition-duration: 0.1s !important;
+  }
+
+  .btn-icon:active,
+  .btn-header-pill:active,
+  .filter-pill:active,
+  .super-cat-pill:active,
+  .serving-btn:active,
+  .mida-step-timer-btn:active,
+  .mida-scan-btn:active,
+  .btn-primary-vivid:active,
+  .btn-secondary-vivid:active,
+  .btn-add-super-list:active,
+  #view-home .hub-user-btn:active,
+  #view-home button.hub-stat-card:active,
+  #view-home .hub-spotlight-card__btn:active,
+  .mida-timer-head-actions button:active,
+  .mida-timer-controls button:active,
+  .prod-modal-close:active,
+  .prod-modal-edit-photo:active,
+  .prod-modal-official-link:active {
+    transform: scale(0.94) !important;
+    transition-duration: 0.09s !important;
+  }
+
+  #view-detalle .check-list li:active,
+  #view-detalle .steps-list li:active,
+  .shopping-item:active {
+    transform: scale(0.985) !important;
+    background: var(--rec-soft, var(--stone)) !important;
+    transition-duration: 0.09s !important;
+  }
+}
+
+/* ---------- 4. ÁREAS TÁCTILES CÓMODAS (44px) ---------- */
+@media (max-width: 760px), (pointer: coarse) {
+  .btn-icon {
+    min-width: 42px;
+    min-height: 42px;
+  }
+
+  .btn-clear-input {
+    position: relative;
+    min-width: 32px;
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Amplía la zona de toque sin inflar el círculo visual */
+  .btn-clear-input::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+
+  .serving-btn {
+    min-width: 44px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mida-step-timer-btn {
+    min-height: 38px;
+    padding: 6px 12px !important;
+  }
+
+  .mida-scan-btn {
+    min-height: 44px;
+  }
+
+  .mida-timer-head-actions button {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 0.96rem !important;
+  }
+
+  .mida-timer-controls button {
+    height: 44px !important;
+    min-width: 48px !important;
+  }
+
+  .mida-timer-controls button.is-primary {
+    min-width: 60px !important;
+  }
+
+  .prod-modal-close {
+    min-width: 42px;
+    min-height: 42px;
+  }
+}
+
+/* ---------- 5. RENDIMIENTO GPU + LAYOUT MÓVIL (<= 760px) ---------- */
+@keyframes midaViewEnterMobile {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 760px) {
+  /* Evita compositing continuo de malla ambiental y blur en transiciones */
+  body::before {
+    animation: none !important;
+    will-change: auto;
+  }
+
+  .view.active {
+    animation: midaViewEnterMobile 0.2s var(--ease) both !important;
+  }
+
+  .view-section:not(.hidden) {
+    animation: midaViewEnterMobile 0.24s var(--ease) both !important;
+  }
+
+  /* Quita backdrop-filter pesado de docenas de tarjetas repetidas */
+  .recipe-card,
+  .super-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--paper-solid) !important;
+  }
+
+  /* Blur moderado en superficies fijas/superiores para mantener 60fps */
+  .app-header {
+    padding: calc(var(--safe-top) + 10px) 14px 10px;
+    gap: 10px;
+    backdrop-filter: blur(12px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+  }
+
+  .app-header.is-scrolled {
+    padding-top: calc(var(--safe-top) + 7px);
+    padding-bottom: 7px;
+  }
+
+  #view-home .hub-user-btn,
+  #view-home .hub-stat-card,
+  #view-home .hub-mode-tile,
+  #view-home .hub-spotlight-card {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  /* Cabecera limpia en pantallas estrechas */
+  .header-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .btn-header-pill {
+    height: 40px;
+    padding: 0 10px;
+    gap: 5px;
+    font-size: 0.82rem;
+  }
+
+  .btn-theme-toggle {
+    width: 40px;
+    padding: 0;
+  }
+
+  .header-title {
+    font-size: 1.15rem !important;
+  }
+
+  /* Portada más compacta para lucir arriba del pliegue */
+  .app-main:has(#view-home.active) {
+    padding-top: 12px !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+
+  #view-home.active {
+    gap: 12px !important;
+  }
+
+  #view-home .hub-feature-card {
+    min-height: 158px !important;
+    padding: 18px 18px !important;
+    border-radius: 22px !important;
+  }
+
+  #view-home .hub-feature-card__icon {
+    margin-bottom: 12px !important;
+  }
+
+  #view-home .hub-feature-card__chevron {
+    bottom: 16px !important;
+    right: 16px !important;
+  }
+
+  /* Raíles horizontales táctiles para filtros y logos de supermercados */
+  .filter-bar {
+    margin-left: -16px;
+    margin-right: -16px;
+  }
+
+  .filter-pills {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    padding: 2px 16px 6px !important;
+  }
+
+  .filter-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-pills > * {
+    flex: 0 0 auto !important;
+    scroll-snap-align: start;
+  }
+
+  .filter-pill,
+  .super-cat-pill,
+  .category-pill {
+    white-space: nowrap;
+  }
+
+  /* Ficha de receta: margen cómodo para el dedo y paso con botón en fila limpia */
+  #view-detalle .steps-list li {
+    flex-wrap: wrap;
+    gap: 10px 12px !important;
+    padding: 14px 15px !important;
+  }
+
+  .mida-step-timer-btn {
+    margin-left: 0 !important;
+    margin-top: 4px;
+  }
+
+  /* Toast siempre visible sobre la zona segura inferior */
+  .toast-notification {
+    left: 16px !important;
+    right: 16px !important;
+    transform: translateY(18px) !important;
+    text-align: center;
+    bottom: calc(var(--safe-bottom) + 18px) !important;
+  }
+
+  .toast-notification.show {
+    transform: translateY(0) !important;
+  }
+}
+
+/* ---------- 6. ESCÁNER TIPO BOTTOM SHEET EN MÓVIL (<= 640px) ---------- */
+@media (max-width: 640px) {
+  .mida-scanner-overlay {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+
+  .mida-scanner-card {
+    position: relative;
+    max-width: 100% !important;
+    width: 100% !important;
+    border-radius: 26px 26px 0 0 !important;
+    border-bottom: none !important;
+    padding: 24px 18px calc(22px + env(safe-area-inset-bottom, 0px)) !important;
+    animation: midaSheetUp 0.24s var(--ease) both;
+  }
+
+  .mida-scanner-card::before {
+    content: '';
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.24);
+    transform: translateX(-50%);
+  }
+
+  .mida-scanner-manual input {
+    height: 44px !important;
+  }
+}
+
+@keyframes midaSheetUp {
+  from { transform: translateY(28px); opacity: 0.7; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+/* ---------- 7. PANTALLAS MUY ESTRECHAS (<= 440px) ---------- */
+@media (max-width: 440px) {
+  #view-home .hub-spotlight-card {
+    padding: 15px 16px !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  #view-home .hub-spotlight-card__btn {
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .add-item-form {
+    flex-direction: column;
+  }
+
+  .add-item-form .btn-primary-vivid {
+    min-height: 44px;
+    width: 100%;
+  }
+
+  .shopping-footer-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .shopping-footer-actions > * {
+    flex: 1 1 140px;
+    min-height: 44px;
+  }
+
+  .btn-header-pill {
+    padding: 0 9px;
+  }
+
+  .badge-count {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    font-size: 0.68rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .form-row-2col {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mida-scanner-card {
+    animation: none !important;
+  }
+}
+
+/* ---------- 8. PASO 2: BARRA INFERIOR DE PULGAR (SOLO MÓVIL <= 760px) ---------- */
+.mida-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .mida-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 950;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+    gap: 2px;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in srgb, var(--paper-solid, #FFFFFF) 88%, transparent);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -10px 28px -18px rgba(0, 0, 0, 0.28);
+  }
+
+  .mida-tab-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 48px;
+    padding: 5px 4px;
+    border: none;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--ink-soft, #64706A);
+    font-family: inherit;
+    cursor: pointer;
+    transition: color 0.18s ease, background-color 0.18s ease, transform 0.12s ease;
+  }
+
+  .mida-tab-btn:active {
+    transform: scale(0.92);
+  }
+
+  .mida-tab-btn.is-active {
+    color: var(--olive, #0D9459);
+    background: color-mix(in srgb, var(--olive, #0D9459) 10%, transparent);
+  }
+
+  .mida-tab-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+  }
+
+  .mida-tab-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1;
+  }
+
+  .mida-tab-badge {
+    position: absolute;
+    top: -4px;
+    right: -8px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--olive, #0D9459);
+    color: #FFFFFF;
+    font-size: 0.64rem;
+    font-weight: 800;
+    line-height: 17px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  }
+
+  .mida-tab-badge.is-hidden {
+    display: none;
+  }
+
+  /* Deja hueco inferior para que la barra no tape tarjetas ni botones */
+  .app-main {
+    padding-bottom: calc(var(--safe-bottom) + 92px) !important;
+  }
+
+  /* Toast por encima de la barra inferior */
+  .toast-notification {
+    bottom: calc(var(--safe-bottom) + 78px) !important;
+  }
+
+  /* Reloj flotante por encima de la barra inferior */
+  .mida-timer-float {
+    bottom: calc(var(--safe-bottom) + 76px) !important;
+  }
+}
+
+/* ---------- 9. ENTRADA SUAVE AL HACER SCROLL (REVEAL) ---------- */
+.mida-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.36s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)),
+              transform 0.36s var(--ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.mida-reveal.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mida-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------- 10. BANNER DE NUEVA VERSIÓN (SERVICE WORKER) ---------- */
+.mida-update-banner {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  z-index: 2100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 12px 14px 12px 18px;
+  border-radius: 16px;
+  background: #141917;
+  color: #F4F7F5;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.55);
+  font-size: 0.88rem;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.28s ease, transform 0.28s var(--ease, ease);
+}
+
+.mida-update-banner.is-show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.mida-update-banner button {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--olive, #0D9459);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .mida-update-banner {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 78px);
+  }
+}
+
+/* ---------- 11. PASO 3: TOAST DE DESHACER ---------- */
+.mida-undo-toast {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  z-index: 2150;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 11px 12px 11px 18px;
+  border-radius: 16px;
+  background: #141917;
+  color: #F4F7F5;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.55);
+  font-size: 0.88rem;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.24s ease, transform 0.24s var(--ease, ease);
+}
+
+.mida-undo-toast.is-show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.mida-undo-toast button {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--olive, #0D9459);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .mida-undo-toast {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 78px);
+  }
+}
+
+/* ---------- 12. PASO 3: COMPARTIR Y COPIA DE SEGURIDAD (JSON) ---------- */
+.mida-share-btn {
+  white-space: nowrap;
+}
+
+.mida-backup-card {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--paper-solid, #FFFFFF);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.mida-backup-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.mida-backup-card__info strong {
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+
+.mida-backup-card__info span {
+  font-size: 0.8rem;
+  color: var(--ink-soft, #64706A);
+}
+
+.mida-backup-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mida-backup-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong, rgba(17, 24, 21, 0.18));
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
+}
+
+.mida-backup-btn:active {
+  transform: scale(0.95);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mida-backup-btn:hover {
+    background: var(--stone, #E7ECE6);
+    border-color: var(--olive, #0D9459);
+  }
+}
+
+/* ---------- 13. PASO 3: MODO COCINA PASO A PASO ---------- */
+.mida-cook-launch-btn {
+  margin-top: 10px;
+}
+
+.mida-cook-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2200;
+  display: none;
+  flex-direction: column;
+  background: #0B100E;
+  color: #F4F7F5;
+  padding: calc(env(safe-area-inset-top, 0px) + 18px) 20px calc(env(safe-area-inset-bottom, 0px) + 20px);
+}
+
+.mida-cook-overlay.is-open {
+  display: flex;
+  animation: midaCookFadeIn 0.22s ease both;
+}
+
+@keyframes midaCookFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.mida-cook-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.mida-cook-counter {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #34D399;
+  margin-bottom: 4px;
+}
+
+.mida-cook-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.mida-cook-close {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mida-cook-bar {
+  margin-top: 16px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.mida-cook-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: #10B981;
+  transition: width 0.28s var(--ease, ease);
+}
+
+.mida-cook-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 6px;
+  overflow-y: auto;
+}
+
+.mida-cook-text {
+  margin: 0;
+  max-width: 680px;
+  font-size: clamp(1.3rem, 4.2vw, 1.85rem);
+  font-weight: 600;
+  line-height: 1.48;
+  color: #F4F7F5;
+  text-wrap: balance;
+}
+
+.mida-cook-foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.mida-cook-nav {
+  min-height: 54px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mida-cook-nav:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.mida-cook-nav.is-primary {
+  background: #10B981;
+  border-color: #10B981;
+  color: #062118;
+}
+
+/* ---------- 14. PASO 3: INDICADOR SIN CONEXIÓN ---------- */
+.mida-offline-pill {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2160;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #7C2D12;
+  color: #FFEDD5;
+  border: 1px solid rgba(255, 237, 213, 0.25);
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  white-space: nowrap;
+}

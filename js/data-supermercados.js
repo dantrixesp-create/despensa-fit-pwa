@@ -1,5 +1,6 @@
 /* ==========================================================================
    DESPENSA FIT - PUENTE UNIFICADOR DE SUPERMERCADOS + LOGOS OFICIALES
+   (Con integración nativa de window.MIDA_MEGA_PRODUCTOS y nuevas cadenas)
    ========================================================================== */
 
 function crearSvgLogoFallback(texto, bg, fg, borde = '') {
@@ -48,9 +49,81 @@ const CADENAS_SUPERMERCADO = {
     nombre: 'Alcampo',
     logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Alcampo_logo.svg/320px-Alcampo_logo.svg.png',
     logoFallback: crearSvgLogoFallback('Alcampo', '#E30613', '#FFFFFF')
+  },
+  eroski: {
+    id: 'eroski',
+    nombre: 'Eroski',
+    logoUrl: '',
+    logoFallback: crearSvgLogoFallback('EROSKI', '#D6001C', '#FFFFFF')
+  },
+  consum: {
+    id: 'consum',
+    nombre: 'Consum',
+    logoUrl: '',
+    logoFallback: crearSvgLogoFallback('CONSUM', '#F36C21', '#FFFFFF')
+  },
+  bonpreu: {
+    id: 'bonpreu',
+    nombre: 'Bonpreu',
+    logoUrl: '',
+    logoFallback: crearSvgLogoFallback('BONPREU', '#E45B2A', '#FFFFFF')
+  },
+  ahorramas: {
+    id: 'ahorramas',
+    nombre: 'Ahorramas',
+    logoUrl: '',
+    logoFallback: crearSvgLogoFallback('AHORRAMAS', '#0056A6', '#FFFFFF')
+  },
+  gadis: {
+    id: 'gadis',
+    nombre: 'Gadis',
+    logoUrl: '',
+    logoFallback: crearSvgLogoFallback('GADIS', '#004B93', '#FFD100')
   }
 };
 
+function normalizarCadenaId(raw) {
+  const n = normalizarTexto(raw).replace(/[^a-z0-9]+/g, '');
+  if (n.includes('mercadona')) return 'mercadona';
+  if (n.includes('lidl')) return 'lidl';
+  if (n.includes('dia')) return 'dia';
+  if (n.includes('carrefour')) return 'carrefour';
+  if (n.includes('spar')) return 'spar';
+  if (n.includes('alcampo')) return 'alcampo';
+  if (n.includes('eroski')) return 'eroski';
+  if (n.includes('consum')) return 'consum';
+  if (n.includes('bonpreu')) return 'bonpreu';
+  if (n.includes('ahorramas')) return 'ahorramas';
+  if (n.includes('gadis')) return 'gadis';
+  return n || 'mercadona';
+}
+
+function adaptarMegaProducto(p, idx) {
+  const cadenaId = normalizarCadenaId(p.supermercado);
+  if (!CADENAS_SUPERMERCADO[cadenaId]) {
+    CADENAS_SUPERMERCADO[cadenaId] = {
+      id: cadenaId,
+      nombre: p.supermercado || cadenaId,
+      logoUrl: '',
+      logoFallback: crearSvgLogoFallback(String(p.supermercado || cadenaId).toUpperCase(), '#1F6F50', '#FFFFFF')
+    };
+  }
+  return {
+    ...p,
+    id: p.id || `mega-prod-${idx}`,
+    supermercado: cadenaId,
+    categoriaSuper: p.categoriaSuper || p.categoria || 'despensa',
+    etiquetasBusqueda: Array.isArray(p.etiquetasBusqueda) && p.etiquetasBusqueda.length > 0
+      ? p.etiquetasBusqueda
+      : [p.nombre, p.supermercado, p.categoria || ''].filter(Boolean)
+  };
+}
+
+const _MEGA_PRODS_ADAPTADOS = Array.isArray(window.MIDA_MEGA_PRODUCTOS)
+  ? window.MIDA_MEGA_PRODUCTOS.map(adaptarMegaProducto)
+  : [];
+
+const _PRODS_VISTOS = new Set();
 const CATALOGO_SUPERMERCADOS_BASE = [
   ...(typeof PRODUCTOS_MERCADONA !== 'undefined' ? PRODUCTOS_MERCADONA : []),
   ...(typeof PRODUCTOS_LIDL !== 'undefined' ? PRODUCTOS_LIDL : []),
@@ -58,8 +131,14 @@ const CATALOGO_SUPERMERCADOS_BASE = [
   ...(typeof PRODUCTOS_CARREFOUR !== 'undefined' ? PRODUCTOS_CARREFOUR : []),
   ...(typeof PRODUCTOS_SPAR !== 'undefined' ? PRODUCTOS_SPAR : []),
   ...(typeof PRODUCTOS_ALCAMPO !== 'undefined' ? PRODUCTOS_ALCAMPO : []),
-  ...(Array.isArray(window.CATALOGO_SUPER_COMPACTO) ? window.CATALOGO_SUPER_COMPACTO : [])
-];
+  ...(Array.isArray(window.CATALOGO_SUPER_COMPACTO) ? window.CATALOGO_SUPER_COMPACTO : []),
+  ..._MEGA_PRODS_ADAPTADOS
+].filter((prod) => {
+  const key = `${normalizarCadenaId(prod.supermercado)}::${normalizarTexto(prod.nombre)}`;
+  if (!key || _PRODS_VISTOS.has(key)) return false;
+  _PRODS_VISTOS.add(key);
+  return true;
+});
 
 function buscarEnSupermercados({
   productosExtra = [],

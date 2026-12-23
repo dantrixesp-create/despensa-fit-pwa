@@ -1,4 +1,4 @@
-const CACHE_NAME = 'despensa-fit-v10';
+const CACHE_NAME = 'despensa-fit-v34';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -7,6 +7,10 @@ const ASSETS_TO_CACHE = [
   './css/v2-core.css',
   './css/v2-views.css',
   './css/super-modal.css',
+  './css/design-system.css',
+  './css/mobile.css',
+  './img/bg-recetario.webp',
+  './img/bg-buscador.webp',
   './js/data-ingredientes.js',
   './js/recetas-deficit.js',
   './js/recetas-calorico.js',
@@ -26,12 +30,31 @@ const ASSETS_TO_CACHE = [
   './js/recetas-fotos.js',
   './js/app-super.js',
   './js/super-modal.js',
-  './js/preportada.js'
+  './js/preportada.js',
+  './js/icons.js',
+  './js/motion-fx.js',
+  './js/mida-features.js',
+  './js/mida-expansion.js',
+  './js/mobile-ux.js',
+  './js/mida-utilities.js'
+];
+
+// Opcionales: solo se cachean si existen (no rompen la instalación del SW)
+const OPTIONAL_ASSETS = [
+  './js/mida-mega-pack.js'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(ASSETS_TO_CACHE);
+      await Promise.allSettled(
+        OPTIONAL_ASSETS.map(async (url) => {
+          const res = await fetch(url);
+          if (res.ok) await cache.put(url, res);
+        })
+      );
+    })
   );
   self.skipWaiting();
 });
@@ -47,11 +70,15 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (!event.request.url.startsWith(self.location.origin)) return;
+
   event.respondWith(
     fetch(event.request)
       .then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        if (response && response.ok && response.type === 'basic') {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
         return response;
       })
       .catch(() => caches.match(event.request))

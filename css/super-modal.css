@@ -1,16 +1,18 @@
 /* ==========================================================================
-   DESPENSA FIT - MICRO-ARCHIVO: MODAL DE PRODUCTO & NUTRI-SCORE HONESTO
+   PASO 1C: MODAL DE PRODUCTO, NUTRI-SCORE HONESTO & BOTÓN OFICIAL
    ========================================================================== */
 
 /* Indicador visual en tarjetas del súper de que se pueden pulsar */
 .super-card {
   cursor: pointer;
-  transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.22s var(--spring, cubic-bezier(0.22, 1, 0.36, 1)),
+              border-color 0.2s ease,
+              box-shadow 0.2s ease;
 }
 
 .super-card:hover {
-  border-color: var(--primary);
-  box-shadow: var(--shadow-sm);
+  border-color: var(--olive, #0D9459);
+  box-shadow: var(--shadow-md, 0 12px 30px rgba(17, 24, 21, 0.09));
 }
 
 .super-card:active {
@@ -25,16 +27,17 @@
   height: 24px;
   border-radius: 7px;
   color: #FFFFFF;
+  font-family: var(--font-mono, monospace);
   font-size: 0.78rem;
-  font-weight: 900;
+  font-weight: 800;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
 }
 
-.score-bg-A { background: #008A45; }
-.score-bg-B { background: #7AC143; }
-.score-bg-C { background: #F5B800; color: #18202C; }
-.score-bg-D { background: #F2711C; }
-.score-bg-E { background: #E11D48; }
+.score-bg-A { background: #0D9459; }
+.score-bg-B { background: #65A30D; }
+.score-bg-C { background: #EAB308; color: #1C1800; }
+.score-bg-D { background: #EA580C; }
+.score-bg-E { background: #DC2626; }
 
 /* ---------- OVERLAY Y HOJA INFERIOR (BOTTOM SHEET) ---------- */
 .prod-modal-overlay {
@@ -44,9 +47,10 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(14, 19, 25, 0.62);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  padding: 16px 0 0;
+  background: rgba(13, 18, 16, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -61,26 +65,67 @@
 
 .prod-modal-sheet {
   width: 100%;
-  max-width: 560px;
+  max-width: 540px;
   max-height: 90dvh;
   overflow-y: auto;
-  background: var(--bg-surface);
-  border-radius: 26px 26px 0 0;
-  box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.28);
-  padding: 12px 18px calc(var(--safe-bottom) + 22px);
-  transform: translateY(100%);
-  transition: transform 0.36s var(--ease-spring);
+  background: var(--paper, #FFFFFF);
+  color: var(--ink, #111815);
+  border: 1px solid var(--line, rgba(17, 24, 21, 0.1));
+  border-bottom: none;
+  border-radius: 28px 28px 0 0;
+  box-shadow: var(--shadow-lg, 0 -16px 48px rgba(0, 0, 0, 0.24));
+  padding: 12px 20px calc(env(safe-area-inset-bottom, 0px) + 24px);
+  transform: translateY(36px) scale(0.985);
+  opacity: 0;
+  transition: transform 0.36s var(--spring, cubic-bezier(0.22, 1, 0.36, 1)),
+              opacity 0.25s ease;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong, rgba(17, 24, 21, 0.22)) transparent;
 }
 
 .prod-modal-overlay.is-open .prod-modal-sheet {
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+/* Scrollbar limpio y fino */
+.prod-modal-sheet::-webkit-scrollbar {
+  width: 6px;
+}
+
+.prod-modal-sheet::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 18px 0;
+}
+
+.prod-modal-sheet::-webkit-scrollbar-thumb {
+  background: var(--line-strong, rgba(17, 24, 21, 0.2));
+  border-radius: 999px;
+}
+
+.prod-modal-sheet::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-soft, #707D76);
+}
+
+@media (min-width: 640px) {
+  .prod-modal-overlay {
+    align-items: center;
+    padding: 24px;
+  }
+
+  .prod-modal-sheet {
+    border-radius: 28px;
+    border-bottom: 1px solid var(--line, rgba(17, 24, 21, 0.1));
+    max-height: 86dvh;
+    padding: 14px 24px 26px;
+  }
 }
 
 .prod-modal-handle {
-  width: 44px;
-  height: 5px;
+  width: 42px;
+  height: 4px;
   border-radius: 999px;
-  background: var(--border-soft);
+  background: var(--line-strong, rgba(17, 24, 21, 0.18));
   margin: 0 auto 14px;
 }
 
@@ -88,92 +133,200 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   margin-bottom: 14px;
 }
 
-.prod-modal-close {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--bg-subtle);
-  color: var(--text-main);
-  font-size: 1.2rem;
-  font-weight: 800;
+.prod-modal-top .super-card__logo-wrap {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  height: 34px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1px solid var(--line, rgba(17, 24, 21, 0.1));
+}
+
+.prod-modal-top .super-card__logo-img {
+  max-height: 22px;
+  max-width: 96px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.prod-modal-close {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line, rgba(17, 24, 21, 0.1));
+  border-radius: 50%;
+  background: var(--stone, #E7ECE6);
+  color: var(--ink, #111815);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.prod-modal-close:hover {
+  background: var(--line-strong, rgba(17, 24, 21, 0.18));
+}
+
+.prod-modal-close:active {
+  transform: scale(0.92);
+}
+
+/* ---------- PESTAÑAS FRONTAL / ETIQUETA TRASERA ---------- */
+.prod-photo-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  background: var(--canvas, #F3F5F2);
+  border: 1px solid var(--line, rgba(17, 24, 21, 0.08));
+}
+
+.prod-photo-tabs.hidden {
+  display: none;
+}
+
+.prod-photo-tab {
+  border: none;
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: transparent;
+  color: var(--ink-muted, #4B5751);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.prod-photo-tab.active {
+  background: var(--paper, #FFFFFF);
+  color: var(--ink, #111815);
+  box-shadow: var(--shadow-sm, 0 2px 10px rgba(17, 24, 21, 0.06));
 }
 
 /* ---------- FOTO DEL PRODUCTO ---------- */
 .prod-modal-photo-wrap {
   position: relative;
   width: 100%;
-  height: 190px;
-  border-radius: var(--radius-md);
-  background: var(--bg-app);
-  border: 1.5px solid var(--border-soft);
+  height: 220px;
+  border-radius: 20px;
+  background: var(--canvas, #F3F5F2);
+  border: 1px solid var(--line, rgba(17, 24, 21, 0.08));
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
+}
+
+.prod-modal-photo-wrap.has-real-photo {
+  background: #FFFFFF;
 }
 
 .prod-modal-photo {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  padding: 10px;
+  padding: 12px;
+  transition: transform 0.35s ease, opacity 0.25s ease;
+}
+
+.prod-modal-photo-wrap:not(.has-real-photo) .prod-modal-photo {
+  padding: 0;
+  object-fit: cover;
 }
 
 .prod-modal-edit-photo {
   position: absolute;
-  right: 10px;
-  bottom: 10px;
-  padding: 6px 11px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid var(--border-soft);
-  font-size: 0.74rem;
-  font-weight: 800;
-  color: var(--text-main);
-  box-shadow: var(--shadow-xs);
+  right: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: var(--glass-bg, rgba(255, 255, 255, 0.8));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.75));
+  box-shadow: var(--glass-shadow, 0 8px 20px rgba(17, 24, 21, 0.12));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink, #111815);
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease;
 }
 
+.prod-modal-edit-photo:hover {
+  transform: translateY(-1px);
+}
+
+.prod-modal-edit-photo:active {
+  transform: scale(0.95);
+}
+
+/* ---------- TÍTULO Y PRECIO ---------- */
 .prod-modal-title {
-  margin: 0 0 4px;
-  font-size: 1.24rem;
-  font-weight: 900;
-  line-height: 1.22;
+  margin: 0 0 6px;
+  font-family: var(--font-display, sans-serif);
+  font-size: 1.32rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: var(--ink, #111815);
 }
 
 .prod-modal-price-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
 .prod-modal-meta {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--text-muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-muted, #4B5751);
 }
 
 .prod-modal-price {
-  font-size: 1.32rem;
-  font-weight: 900;
-  color: var(--primary-deep);
+  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--olive-mid, #0B6E43);
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .prod-modal-price {
+  color: var(--olive, #2BD98D);
 }
 
 /* ---------- BARRA NUTRI-SCORE HONESTA (A → E) ---------- */
 .honest-score-box {
-  padding: 14px;
-  border-radius: var(--radius-md);
-  background: var(--bg-app);
-  border: 1.5px solid var(--border-soft);
+  padding: 15px;
+  border-radius: 18px;
+  background: var(--canvas, #F3F5F2);
+  border: 1px solid var(--line, rgba(17, 24, 21, 0.08));
   margin-bottom: 16px;
 }
 
@@ -181,58 +334,69 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
 .honest-score-title {
-  font-size: 0.82rem;
-  font-weight: 900;
+  font-family: var(--font-display, sans-serif);
+  font-size: 0.78rem;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-main);
+  letter-spacing: 0.06em;
+  color: var(--ink, #111815);
 }
 
 .honest-score-pts {
-  font-size: 0.78rem;
-  font-weight: 800;
-  color: var(--text-muted);
+  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-muted, #4B5751);
 }
 
 .nutri-bar {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 5px;
-  margin-bottom: 10px;
+  gap: 6px;
+  margin-bottom: 12px;
 }
 
 .nutri-seg {
-  height: 30px;
-  border-radius: 8px;
+  height: 32px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.88rem;
-  font-weight: 900;
+  font-family: var(--font-display, sans-serif);
+  font-size: 0.9rem;
+  font-weight: 800;
   color: #FFFFFF;
-  opacity: 0.34;
+  opacity: 0.28;
   transform: scale(0.95);
-  transition: transform 0.28s var(--ease-spring), opacity 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 0.34s var(--spring, cubic-bezier(0.22, 1, 0.36, 1)),
+              opacity 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+.nutri-seg.score-bg-C {
+  color: #1C1800;
 }
 
 .nutri-seg.is-active {
   opacity: 1;
-  transform: scale(1.08);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
-  border: 2px solid #FFFFFF;
+  transform: scale(1.07);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+  border: 2px solid var(--paper, #FFFFFF);
   z-index: 1;
 }
 
 .honest-score-verdict {
   margin: 0;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  line-height: 1.38;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--ink-muted, #4B5751);
+  line-height: 1.42;
 }
 
 /* ---------- TABLA DE MACROS POR 100 g ---------- */
@@ -240,29 +404,76 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .macro-tile {
-  padding: 10px 8px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-app);
-  border: 1px solid var(--border-soft);
+  padding: 11px 8px;
+  border-radius: 14px;
+  background: var(--canvas, #F3F5F2);
+  border: 1px solid var(--line, rgba(17, 24, 21, 0.08));
   text-align: center;
 }
 
 .macro-tile__val {
   display: block;
-  font-size: 1rem;
-  font-weight: 900;
-  color: var(--text-main);
+  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink, #111815);
 }
 
 .macro-tile__lbl {
   display: block;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  color: var(--text-light);
+  color: var(--ink-soft, #707D76);
   text-transform: uppercase;
-  margin-top: 2px;
+  letter-spacing: 0.04em;
+  margin-top: 3px;
+}
+
+/* ---------- BOTONES DE ACCIÓN DEL MODAL ---------- */
+#prod-modal-add-list {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 14px;
+  font-family: var(--font-display, sans-serif);
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.prod-modal-official-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: transparent;
+  border: 1px solid var(--line-strong, rgba(17, 24, 21, 0.16));
+  color: var(--ink, #111815);
+  text-decoration: none;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.86rem;
+  font-weight: 700;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+}
+
+.prod-modal-official-link:hover {
+  background: var(--stone, #E7ECE6);
+  border-color: var(--ink-soft, #707D76);
+}
+
+.prod-modal-official-link:active {
+  transform: scale(0.98);
+}
+
+.prod-modal-official-link .mida-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--ink-muted, #4B5751);
 }

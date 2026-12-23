@@ -1,5 +1,6 @@
 /* ==========================================================================
    DESPENSA FIT - CATÁLOGO DE INGREDIENTES Y ELECTRODOMÉSTICOS
+   (Con integración nativa de window.MIDA_INGREDIENTES)
    ========================================================================== */
 
 const CATALOGO_INGREDIENTES = [
@@ -123,6 +124,12 @@ function normalizarTexto(texto) {
     .trim();
 }
 
+function slugifyIngrediente(texto) {
+  return normalizarTexto(texto)
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 function coincideIngredienteConBusqueda(item, terminoNormalizado) {
   if (!terminoNormalizado) return true;
   if (normalizarTexto(item.nombre).includes(terminoNormalizado)) return true;
@@ -139,3 +146,54 @@ function obtenerIngredientePorId(id) {
   }
   return { id, nombre: id, icono: '🍽️' };
 }
+
+function buscarIngredienteIdPorNombre(nombre) {
+  const norm = normalizarTexto(nombre);
+  if (!norm) return '';
+  for (const cat of CATALOGO_INGREDIENTES) {
+    for (const item of cat.items) {
+      if (normalizarTexto(item.nombre) === norm || item.id === norm) return item.id;
+      if ((item.alias || []).some((al) => norm.includes(normalizarTexto(al)))) return item.id;
+    }
+  }
+  return slugifyIngrediente(nombre);
+}
+
+/* ------------------------------------------------------------------------
+   FUSIÓN NATIVA DE window.MIDA_INGREDIENTES (+54)
+   ------------------------------------------------------------------------ */
+(function integrarMegaIngredientes() {
+  if (!Array.isArray(window.MIDA_INGREDIENTES) || window.MIDA_INGREDIENTES.length === 0) return;
+
+  const mapaCategoria = (rawCat) => {
+    const c = normalizarTexto(rawCat);
+    if (/(prote|carne|pescad|huevo|marisc)/.test(c)) return 'proteinas';
+    if (/(lact|ques|leche|yogur|bebida)/.test(c)) return 'lacteos';
+    if (/(hidrat|pan|cereal|pasta|arroz|legum)/.test(c)) return 'hidratos';
+    if (/(verdur|hortal)/.test(c)) return 'verduras';
+    return 'frutas-grasas';
+  };
+
+  window.MIDA_INGREDIENTES.forEach((raw) => {
+    const nombre = typeof raw === 'string' ? raw : raw?.nombre;
+    if (!nombre) return;
+    const norm = normalizarTexto(nombre);
+
+    const yaExiste = CATALOGO_INGREDIENTES.some((cat) =>
+      cat.items.some((item) =>
+        normalizarTexto(item.nombre) === norm ||
+        (item.alias || []).some((al) => normalizarTexto(al) === norm)
+      )
+    );
+    if (yaExiste) return;
+
+    const catId = mapaCategoria(raw?.categoria || '');
+    const cat = CATALOGO_INGREDIENTES.find((x) => x.id === catId) || CATALOGO_INGREDIENTES[0];
+    cat.items.push({
+      id: raw?.id || slugifyIngrediente(nombre),
+      nombre: nombre,
+      icono: raw?.icono || '🍽️',
+      alias: Array.isArray(raw?.alias) && raw.alias.length > 0 ? raw.alias : [nombre]
+    });
+  });
+})();
